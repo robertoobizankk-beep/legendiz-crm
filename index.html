@@ -470,6 +470,8 @@ async function bootstrapAdmin(){
   finally{button.disabled=false}
 }
 async function signIn(){if(!crmDb){$('loginMsg').textContent='CRM ещё не подключена к серверу Яндекса.';return}const b=$('loginBtn');b.disabled=true;$('loginMsg').textContent='Проверяем вход…';try{const {error}=await crmDb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await boot()}catch(e){$('loginMsg').textContent=e.message}finally{b.disabled=false}}
+// Явно публикуем обработчик для inline onclick кнопки входа.
+window.signIn=signIn;
 async function signOut(){await crmDb.auth.signOut();showLogin()}
 function showLogin(){$('app').classList.add('hidden');$('login').classList.remove('hidden')}
 async function boot(){if(!session?.access_token)return;try{const current=await ydbCall({op:'me'});profile=current.profile;session.user=current.user;session.expires_at=session.expires_at||null;$('login').classList.add('hidden');$('app').classList.remove('hidden');$('userName').textContent=(profile.full_name||profile.email)+' · '+roleLabel(profile.role);await refreshAll();let last='pipeline';try{const saved=localStorage.getItem('legendiz_last_tab');if(saved&&document.querySelector('[data-tab="'+saved+'"]:not(.hidden)'))last=saved}catch(e){}showTab(last);subscribe()}catch(error){$('app').classList.add('hidden');$('login').classList.remove('hidden');throw error}}
